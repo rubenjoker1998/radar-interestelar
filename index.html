@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Radar Interestelar</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Unbounded:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sun:light-dark(#ffca2c,#212c78);--page:light-dark(#fff,#12173f);--ink:light-dark(#171c4a,#f3f2ff);--soft:light-dark(#4c5180,#bfc3ea);--line:light-dark(#cfd2e6,#3a4286);--disc:light-dark(#1c2466,#0a0e33);--btn:light-dark(#1c2466,#ffca2c);--btnink:light-dark(#fff,#171c4a);--tint:light-dark(#eef0fb,#1c2360);--bad:light-dark(#b3261e,#ffb4a8);--dark:#171c4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.55 Lexend,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Arial Black",sans-serif;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(27px,4.4vw,50px)}h2{font-size:clamp(23px,3vw,34px)}h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:0;max-width:66ch}a{color:inherit}ul,ol{margin:0;padding:0;list-style:none}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3.5vw)}
+.band{padding-block:clamp(32px,4.5vw,60px)}.sun{background:var(--sun)}.tint{background:var(--tint)}
+.stack>*+*{margin-top:14px}.soft{color:var(--soft)}.small{font-size:15px}
+:focus-visible{outline:3px solid #e0367c;outline-offset:3px;border-radius:4px}
+
+header .in{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding-block:10px}
+.brand{display:flex;gap:10px;align-items:center;font:600 16px Unbounded,"Arial Black",sans-serif;text-decoration:none;min-height:44px}
+.brand svg{width:30px;height:30px}
+nav{display:flex;flex-wrap:wrap;gap:0 18px;flex:1 1 330px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:currentColor;font-weight:600}
+button,.btn,select,input,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 20px;border:2px solid var(--btn);border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:600;line-height:1.2;cursor:pointer;text-decoration:none}
+button.alt,.btn.alt{background:transparent;color:var(--ink);border-color:currentColor}
+button:disabled{opacity:.5;cursor:default}
+select,input:not([type=checkbox]):not([type=file]),textarea{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--page);font-size:16px;max-width:100%}
+textarea{width:100%;min-height:84px}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:#e0367c}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}
+
+.hero{display:grid;gap:28px;align-items:center}
+@media(min-width:700px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.radar{display:block;width:100%;max-width:640px;margin:auto}
+.radar a{cursor:pointer}.radar .w{transition:fill-opacity .15s}.radar a:hover .w,.radar a:focus .w{fill-opacity:.42}
+.radar a:focus{outline:none}.radar a:focus-visible .w{stroke:#fff;stroke-width:4}
+.radar text{font-family:Unbounded,"Arial Black",sans-serif;font-weight:600}
+.sweep{transform-origin:300px 300px;opacity:0;animation:sw 3.2s linear 1}
+@keyframes sw{0%{opacity:.5;transform:rotate(0)}85%{opacity:.5}100%{opacity:0;transform:rotate(360deg)}}
+
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+@media(min-width:900px){.gal{grid-template-columns:repeat(3,1fr)}}
+.gal a{display:flex;flex-direction:column;gap:6px;padding:26px max(20px,2vw);background:var(--g);color:var(--dark);text-decoration:none;min-height:176px}
+.gal a:hover h3{text-decoration:underline;text-underline-offset:4px}
+.gal .dots{margin-top:auto;display:flex;gap:7px;align-items:center;font-weight:600;font-size:15px}
+.gal i{width:18px;height:18px;border-radius:50%;border:2.5px dashed var(--dark)}.gal i.on{background:var(--dark);border-style:solid}
+
+.steps{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.steps li{padding:18px 20px;border-top:5px solid var(--ink)}
+.steps li:nth-child(2){border-top-width:11px}.steps li:nth-child(3){border-top-width:17px}
+.split{display:grid;gap:32px}@media(min-width:760px){.split{grid-template-columns:1fr 1fr}}
+.bar{height:26px;border-radius:99px;background:var(--page);border:3px solid var(--ink);overflow:hidden}.bar b{display:block;height:100%;background:#e0367c}
+.goals li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}.goals b{flex:0 0 54px}
+
+.mis{padding-block:30px;border-bottom:2px solid var(--line)}
+.mis:last-child{border:0}
+.lv{display:grid;gap:12px;margin-top:18px}
+@media(min-width:760px){.lv{grid-template-columns:repeat(3,minmax(0,1fr))}.lv.one{grid-template-columns:minmax(0,1fr)}}
+.lv li{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:18px;background:var(--tint);border-radius:4px}
+.lv li.ok{background:var(--g,#7fd069);color:var(--dark)}
+.lv .end{margin-top:auto;padding-top:6px;font-weight:600}
+.note{color:var(--bad);font-weight:600}
+.plan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.plan svg{width:clamp(76px,14vw,150px)}
+.ghead{background:var(--g);color:var(--dark)}
+
+.tabs{display:flex;flex-wrap:nowrap;gap:4px 22px;overflow-x:auto;border-bottom:2px solid var(--line);margin-block:20px 26px}
+.tabs a{flex:none;display:flex;align-items:center;min-height:48px;text-decoration:none;border-bottom:4px solid transparent}
+.tabs a[aria-current]{border-color:#e0367c;font-weight:600}
+.rev{display:grid;gap:22px;padding-block:26px;border-bottom:2px solid var(--line)}
+@media(min-width:760px){.rev{grid-template-columns:minmax(0,300px) minmax(0,1fr)}}
+.media{background:var(--disc);color:#fff;aspect-ratio:4/3;border-radius:6px;overflow:hidden;display:grid;place-items:center;text-align:center;font-size:15px}
+.media img,.media video,.media svg{width:100%;height:100%;object-fit:contain}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:4px 20px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+thead th{vertical-align:bottom;font-weight:600}tr.crew th{background:var(--tint)}td.z{color:var(--soft)}
+.set li{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.set .t{flex:1 1 260px}
+.sw{width:22px;height:22px;border-radius:50%;background:var(--g);flex:none}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:13px 0;font-weight:600}details .stack{padding-bottom:18px}
+dialog{width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;border-radius:14px;padding:clamp(20px,4vw,34px);background:var(--page);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#0a0e33cc}
+#prev:empty{display:none}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--dark);color:#fff;border:2px solid #fff;border-radius:12px;padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:9}
+#toast[hidden]{display:none}#toast button{min-height:44px;background:#ffca2c;color:var(--dark);border:0;padding:6px 16px}
+footer{background:#1c2466;color:#fff}
+@media(prefers-reduced-motion:reduce){.sweep{animation:none}*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="sun"><div class="in">
+  <a class="brand" href="#radar"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#1c2466"/><circle cx="15" cy="15" r="8.5" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M15 15 15 1A14 14 0 0 1 27 8Z" fill="#ff9ec4"/><circle cx="9" cy="19" r="2.6" fill="#ffca2c"/></svg>Radar Interestelar</a>
+  <nav id="nav" aria-label="Principal"></nav>
+</div></header>
+<main id="app" tabindex="-1" style="outline:0"></main>
+<footer><div class="in band stack small">
+  <p><b>Radar Interestelar</b> es el entorno web de la Agencia de Variación Motriz, un proyecto de Educación Física para 4.º de Primaria. Las misiones son voluntarias, no cuentan para la nota y se hacen al aire libre, fuera del horario lectivo.</p>
+  <p>Versión en pruebas: usad solo nombres de agente y fotos ficticias hasta que el centro autorice el proyecto. Los contenidos proceden del Decreto 61/2022 de la Comunidad de Madrid, segundo ciclo (BOCM de 18 de julio de 2022, págs. 65 y 66).</p>
+</div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
+<script>
+{
+/* ---------- Contenido del proyecto ---------- */
+const COOP='cooperar', COM='comunicarse', CONF='resolver conflictos';
+const G=[
+{id:'salud',b:'A',n:'Salud',c:'#ff8a68',t:1,bl:'Vida activa y saludable',
+ s:'Las naves que cruzan esta galaxia se quedan sin fuerzas: alguien ha cambiado su energía por pantallas y chucherías. Devolved la vitalidad a sus cuatro planetas.',
+ m:[
+ {id:'a1',n:'Combustible natural',a:'El planeta Frutalia ya no produce energía limpia.',k:COM,c:'Alimentos naturales, procesados y ultraprocesados',
+  l:['Come una pieza de fruta u otro alimento saludable en la calle y envía una foto.','Quedad para merendar al aire libre. Cada agente lleva una fruta o un alimento saludable y os hacéis una foto con la merienda.','Grabad un vídeo de vuestra merienda saludable en el que cada agente explique una razón por la que es tan importante comer fruta.'],
+  w:'Si alguien tiene una alergia, que cada cual coma solo lo que ha traído de casa.'},
+ {id:'a2',n:'Apagón de pantallas',a:'Una señal hipnótica mantiene a la población pegada a sus pantallas.',k:CONF,c:'Uso excesivo de pantallas y actividad física diaria',
+  l:['Cambia media hora de pantalla por media hora de juego en la calle. Envía una foto de lo que has elegido hacer.','Cada agente propone un juego sin pantallas. Poneos de acuerdo en dos, jugad y haced una foto.','Grabad un vídeo jugando y contad cómo decidisteis a qué jugar cuando no queríais lo mismo, y cómo os sentís después de moveros.']},
+ {id:'a3',n:'Espaldas de titanio',a:'La gravedad de este planeta dobla la espalda de quien lo visita.',k:COOP,c:'Educación e higiene postural en acciones habituales',
+  l:['Levanta del suelo una mochila doblando las rodillas y con la espalda recta. Pide que te hagan la foto de lado.','Transportad entre todo el equipo varios objetos ligeros de un punto a otro cuidando la postura. Foto en plena acción.','Grabad un vídeo que enseñe la postura correcta y la incorrecta al coger peso, y explicad por qué hay que cuidar la espalda.'],
+  w:'Usad objetos que podáis levantar sin esfuerzo.'},
+ {id:'a4',n:'Pulso estelar',a:'El corazón del planeta Latido va demasiado despacio.',k:COM,c:'Efectos físicos y psicológicos de un estilo de vida activo',
+  l:['Tómate el pulso en reposo y después de saltar un minuto. Envía una foto mientras lo buscas en la muñeca o el cuello.','Probad tres juegos y ordenadlos juntos del que menos al que más os acelera el corazón. Foto de vuestra lista.','Grabad un vídeo con el juego que más os aceleró y explicad qué le pasa al cuerpo y por qué es bueno para la salud.'],
+  w:'No escribáis datos de salud de nadie: basta con ordenar los juegos.'}]},
+{id:'preparacion',b:'B',n:'Preparación',c:'#45cdc9',t:1,bl:'Organización y gestión de la actividad física',
+ s:'En esta galaxia las expediciones despegan sin material, sin plan y sin calentar. Ayudad a sus tripulaciones a organizarse antes del próximo viaje.',
+ m:[
+ {id:'b1',n:'Mochila de misión',a:'Las expediciones salen con las mochilas vacías.',k:COOP,c:'Preparación del material e higiene personal',
+  l:['Prepara la mochila para una tarde de juego: agua, gorra, ropa cómoda y algo para asearte. Foto con ella en el parque.','Repartíos el material para una quedada de juego, de modo que cada agente lleve algo que necesita todo el equipo. Foto con el material reunido.','Grabad un vídeo en el que cada agente enseñe lo que ha traído y explicad cómo os lo repartisteis y para qué sirve.']},
+ {id:'b2',n:'Calentamiento de motores',a:'Los motores se rompen porque arrancan en frío.',k:COOP,c:'Prevención de lesiones antes de la práctica',
+  l:['Haz tres ejercicios de calentamiento antes de jugar en la calle. Envía una foto de uno de ellos.','Cread un calentamiento en el que cada agente aporte un ejercicio. Hacedlo a la vez y tomad una foto.','Grabad vuestro calentamiento completo, turnándoos para dirigirlo, y explicad qué puede pasar si no se calienta.']},
+ {id:'b3',n:'Taller espacial',a:'El almacén de juguetes del planeta se ha evaporado.',k:COM,c:'Planificación y regulación de proyectos motores',
+  l:['Construye un objeto para jugar con material reutilizado (una pelota, un bolo, un aro) y pruébalo al aire libre. Foto.','Inventad un juego que use los objetos que habéis construido y jugad a él. Foto de la partida.','Grabad un vídeo explicando las reglas de vuestro juego, qué cambiasteis al probarlo y quién propuso cada idea.']},
+ {id:'b4',n:'Zona segura',a:'Los sensores de peligro han dejado de funcionar.',k:CONF,c:'Medidas de seguridad previas y durante la práctica',
+  l:['Revisa el lugar donde sueles jugar y haz una foto a algo que lo haga seguro o a algo que haya que vigilar.','Acordad tres normas de seguridad antes de jugar, escribidlas y jugad cumpliéndolas. Foto con vuestras normas.','Grabad un vídeo presentando las normas y representad qué haríais si alguien se hace daño y a qué persona adulta avisaríais.']}]},
+{id:'retos',b:'C',n:'Retos',c:'#ffd84a',t:2,bl:'Resolución de problemas en situaciones motrices',
+ s:'Puentes caídos, satélites sin rumbo y constelaciones deshechas. Aquí ningún problema se arregla con fuerza: hay que pensar, probar y volver a intentarlo.',
+ m:[
+ {id:'c1',n:'Puente de asteroides',a:'El puente entre dos lunas se ha roto en pedazos.',k:COOP,c:'Control postural y habilidades locomotrices',
+  l:['Cruza una línea del suelo en equilibrio de dos maneras distintas. Envía una foto de la más difícil.','Cruzad un «río espacial» pisando solo cartones u hojas de papel. Tenéis un apoyo menos que agentes y ha de cruzar todo el equipo. Foto.','Grabad la travesía y contad qué estrategia no funcionó al principio y cuál lo consiguió.'],
+  w:'Elegid suelo llano, seco y sin coches cerca.'},
+ {id:'c2',n:'Circuito gravitatorio',a:'La gravedad cambia a cada paso y nadie sabe moverse.',k:COOP,c:'Capacidades físicas básicas y combinación de habilidades',
+  l:['Monta un circuito con cuatro pruebas: saltar, correr, lanzar y mantener el equilibrio. Foto en una de ellas.','Unid vuestras ideas en un solo circuito, con una prueba inventada por cada agente, y completadlo. Foto.','Grabad el circuito ayudándoos en cada prueba y explicad cómo la adaptasteis para que nadie se quedara atrás.']},
+ {id:'c3',n:'Satélite en órbita',a:'Un satélite está a punto de caer.',k:COM,c:'Interacción con un móvil y coordinación',
+  l:['Lanza una pelota al aire y recógela diez veces seguidas sin que caiga. Foto en plena acción.','Pasaos la pelota sin que toque el suelo, de forma que todo el equipo participe. Fijad juntos cuántos pases queréis lograr. Foto.','Grabad vuestra mejor racha y explicad qué palabras o señales usasteis para entenderos.']},
+ {id:'c4',n:'Constelaciones perdidas',a:'Las estrellas han olvidado qué figura formaban.',k:COM,c:'Esquema corporal y creatividad motriz',
+  l:['Forma con tu cuerpo una letra o una estrella al aire libre. Envía la foto.','Formad una constelación o una palabra entre todo el equipo, con los cuerpos en el suelo o de pie. Foto.','Grabad tres figuras seguidas sin hablar mientras cambiáis de una a otra. Después contad cómo os pusisteis de acuerdo.'],
+  w:'Nadie se sube encima de nadie.'}]},
+{id:'convivencia',b:'D',n:'Convivencia',c:'#ff9ec4',t:2,bl:'Regulación emocional e interacción social en situaciones motrices',
+ s:'Las tripulaciones de esta galaxia discuten, se interrumpen y dejan gente fuera. La Agencia necesita agentes que sepan escuchar y acordar.',
+ m:[
+ {id:'d1',n:'Termómetro de emociones',a:'Las emociones del planeta suben y bajan sin control.',k:COM,c:'Reconocimiento y regulación de las emociones',
+  l:['Juega un rato en la calle y dibuja la cara que mejor muestra cómo te sientes al terminar. Foto del dibujo.','Dibujad cómo llega cada agente a la quedada y buscad un juego que mejore el ánimo de todo el equipo. Foto de los dibujos de antes y después.','Grabad un vídeo en el que cada agente enseñe una forma de calmarse cuando un juego no sale como quería.']},
+ {id:'d2',n:'Tratado de paz',a:'Dos lunas vecinas llevan siglos discutiendo por una pelota.',k:CONF,c:'Diálogo, negociación y resolución de conflictos',
+  l:['Escribe o dibuja una norma para jugar sin discusiones y haz una foto con ella donde sueles jugar.','Acordad tres normas de juego limpio, firmad el tratado y jugad cumpliéndolo. Foto del tratado.','Representad en vídeo un conflicto de un partido y resolvedlo con cuatro pasos: parar, escuchar, proponer y acordar.']},
+ {id:'d3',n:'Mensajes de ánimo',a:'En este planeta nadie recuerda cómo se anima a otra persona.',k:COM,c:'Conductas asertivas, confianza y deportividad',
+  l:['Escribe un mensaje de ánimo para alguien que va a hacer deporte y haz una foto con él al aire libre.','Jugad a algo en lo que haya que animar a cada agente cuando le toque. Foto con los mensajes que usasteis.','Grabad un vídeo en el que cada agente diga algo concreto que otro hizo bien durante el juego.']},
+ {id:'d4',n:'Nadie fuera de órbita',a:'Un planeta gira en solitario porque nadie lo invita a jugar.',k:COOP,c:'Identificar y evitar la discriminación en el juego',
+  l:['Invita a alguien de tu familia a jugar a algo que te guste en el parque. Envía una foto del juego.','Elegid un juego y cambiad una regla para que todo el mundo pueda participar y divertirse. Foto jugando.','Grabad el juego adaptado y explicad qué cambiasteis, por qué y cómo se siente alguien cuando se queda fuera.']}]},
+{id:'cultura',b:'E',n:'Cultura',c:'#c0aaff',t:3,bl:'Manifestaciones de la cultura motriz',
+ s:'La memoria de los juegos, los bailes y las grandes gestas deportivas se está borrando. Recuperadla preguntando, probando y contándola.',
+ m:[
+ {id:'e1',n:'Archivo de juegos antiguos',a:'El archivo de los juegos populares está en blanco.',k:COM,c:'Juegos populares de España: bolos, chito…',
+  l:['Pregunta en tu familia a qué jugaban de pequeños en la calle y pruébalo. Foto jugando.','Que cada agente enseñe un juego popular a su equipo. Jugad al menos a dos. Foto.','Grabad un vídeo que enseñe a jugar a uno de ellos, con sus reglas y lo que hayáis averiguado de su origen.']},
+ {id:'e2',n:'Danza del cosmos',a:'Los planetas han perdido el ritmo de su órbita.',k:COOP,c:'Actividades rítmicas, coreografías y danzas populares',
+  l:['Inventa cuatro pasos de baile o aprende uno popular, como el chotis o la jota. Foto bailando al aire libre.','Cread una coreografía sencilla en la que cada agente aporte un paso. Foto de la postura final.','Grabad la coreografía completa y explicad qué queréis transmitir con ella.'],
+  w:'Marcad el ritmo con palmas o percusión para no depender de música con derechos.'},
+ {id:'e3',n:'Juegos de otros planetas',a:'Las civilizaciones han dejado de compartir sus juegos.',k:CONF,c:'Juegos y danzas como muestra de interculturalidad',
+  l:['Descubre un juego de otro país y pruébalo en la calle. Foto jugando.','Elegid por acuerdo un juego de otro país y jugad cambiando los equipos en cada ronda. Foto.','Grabad un vídeo que explique el juego, de dónde viene y en qué se parece a uno que ya conocíais.']},
+ {id:'e4',n:'Referentes estelares',a:'Las estrellas del deporte se han apagado.',k:COM,c:'Deporte e igualdad, referentes y cultura del esfuerzo',
+  l:['Imita un gesto de una persona deportista a la que admires. Foto al aire libre.','Representad con mímica tres deportes, con mujeres y hombres como referentes, para que otros los adivinen. Foto.','Grabad un vídeo contando la historia de una persona deportista: qué quería lograr, qué dificultad superó y qué podéis aprender.']}]},
+{id:'exploracion',b:'F',n:'Exploración',c:'#86d873',t:3,bl:'Interacción eficiente y cuidadosa con el entorno',
+ s:'La última galaxia está en tierra firme. Sus senderos, parques y calles os esperan, pero solo se abren a quien los recorre con cuidado.',
+ m:[
+ {id:'f1',n:'Patrulla limpia',a:'La basura espacial cubre las zonas de juego.',k:COOP,c:'Tipos de residuos, reciclaje y cuidado del medio',
+  l:['Después de jugar, recoge todos tus residuos y llévalos al contenedor correcto. Foto junto al contenedor.','Limpiad durante diez minutos la zona donde jugáis y separad los residuos por tipos. Foto con lo recogido.','Grabad vuestra patrulla y explicad a qué contenedor va cada residuo y cómo dejar menos basura al hacer deporte.'],
+  w:'Con guantes y una persona adulta. No toquéis cristales, objetos punzantes ni nada desconocido.'},
+ {id:'f2',n:'Rueda segura',a:'Las rutas entre estrellas se han llenado de atascos.',k:COM,c:'Educación vial en bici, patines y patinete',
+  l:['Prepárate para una ruta en bici, patines o patinete sin motor. Foto con el casco bien puesto y tu material revisado.','Haced juntos una ruta en fila por un carril bici o un parque, o a pie si alguien no tiene ruedas. Foto en una parada.','Grabad un vídeo con las señales que hacéis con el brazo y explicad tres normas para circular con seguridad.'],
+  w:'Siempre con una persona adulta y nunca grabéis en marcha.'},
+ {id:'f3',n:'Cartografía del barrio',a:'Los mapas del territorio han desaparecido.',k:COOP,c:'Espacios naturales en el contexto urbano',
+  l:['Dibuja un plano de un parque que te guste y marca tres sitios donde moverte. Foto del plano en el lugar.','Preparad un recorrido con cuatro pistas y completadlo juntos sin separaros. Foto en la última pista.','Grabad un vídeo guiando vuestro recorrido y explicad cómo tomasteis las decisiones cuando no sabíais por dónde ir.'],
+  w:'No escribáis vuestra dirección ni el nombre de vuestra calle.'},
+ {id:'f4',n:'Sendero vivo',a:'La vida salvaje se esconde de los exploradores ruidosos.',k:CONF,c:'Actividad en la naturaleza y respeto a animales y plantas',
+  l:['Da un paseo por un parque o un camino natural y fotografía algo vivo sin tocarlo ni arrancarlo.','Haced juntos una ruta a pie de al menos media hora, al ritmo de quien vaya más despacio. Foto del equipo en el camino.','Grabad un vídeo con vuestros consejos para disfrutar de la naturaleza sin dañarla y contad cómo acordasteis el ritmo.']}]}
+];
+const J=[
+ {id:'j1',n:'Encuentro en la estación',g:'convivencia',t:2,who:'Dos naves',k:COM,a:'Dos naves reciben la misma señal y solo pueden descifrarla juntas.',c:'Regulación emocional e interacción social',x:'Quedad dos naves, mezclad los equipos y jugad a un juego que enseñe cada una. Enviad un vídeo en el que alguien de cada nave cuente qué ha aprendido de la otra.'},
+ {id:'j2',n:'Torneo sin marcador',g:'retos',t:2,who:'Dos naves',k:CONF,a:'El marcador de la galaxia ha explotado y nadie sabe jugar sin él.',c:'Resolución de problemas en situaciones motrices',x:'Dos naves organizan un partido sin contar puntos y sin árbitro. Si hay un desacuerdo, se resuelve con parar, escuchar, proponer y acordar. Enviad una foto y contad un acuerdo.'},
+ {id:'j3',n:'Festival de los mundos',g:'cultura',t:3,who:'Tres naves o más',k:COOP,a:'Los pueblos del universo quieren celebrar que han recuperado sus juegos.',c:'Manifestaciones de la cultura motriz',x:'Tres naves o más preparan un festival en el parque. Cada una dirige un juego o un baile y las demás participan. Enviad un vídeo con un momento de cada parada.'},
+ {id:'j4',n:'La gran marcha de la Agencia',g:'exploracion',t:3,who:'Toda la clase',k:COOP,a:'La última anomalía es tan grande que hace falta la Agencia al completo.',c:'Interacción eficiente y cuidadosa con el entorno',x:'Organizad con las familias una ruta a pie por un entorno natural. Cada nave se encarga de algo: recorrido, juegos, material o limpieza. Enviad una foto del grupo en la meta.'}
+];
+const CREWS=['Boreal','Cóndor','Delta','Faro','Índigo','Quilla'];
+const GOALS=[[60,'La clase elige el juego final de una sesión de Educación Física.'],[150,'Sesión especial con los juegos inventados por las naves.'],[300,'Fiesta del Universo del Movimiento al aire libre.']];
+const TR=['','1.er trimestre','2.º trimestre','3.er trimestre'];
+const LV=['','Nivel 1, por tu cuenta','Nivel 2, con tu nave','Nivel 3, con tu nave y en vídeo'];
+const ALL={};G.forEach(g=>g.m.forEach(m=>ALL[m.id]={...m,g}));J.forEach(m=>ALL[m.id]={...m,g:G.find(g=>g.id===m.g),joint:1});
+
+/* ---------- Estado ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sb=supabase.createClient('https://gysopnjcvgmcljozsepl.supabase.co','sb_publishable_PWVI8di_fXSHl1Hcm7f8dA_0wgpVOQB');
+let S=null,view='entrar',timer=0,draft=null,news=null;
+const must=r=>{if(r.error)throw r.error;return r.data};
+const files=()=>sb.storage.from('evidencias');
+const pull=async()=>{
+  const {data:{session}}=await sb.auth.getSession();if(!session)return null;
+  const y=must(await sb.rpc('yo'));if(!y.docente&&!y.agente)return null;
+  const all=async(n,q)=>{const o=[];for(let i=0;;i+=1000){const d=must(await q(sb.from(n).select('*')).range(i,i+999));o.push(...d);if(d.length<1000)return o}};
+  const [ags,cl,env,par,obs,en]=await Promise.all([all('agentes',q=>q.order('creado').order('id')),sb.from('clase').select('*').single().then(must),all('envios',q=>q.order('creado').order('id')),all('participantes',q=>q.order('envio').order('agente')),y.docente?all('observaciones',q=>q.order('envio')):[],sb.rpc('energia_clase').then(must)]);
+  const who={},sk=Object.fromEntries(obs.map(o=>[o.envio,o.habilidades]));par.forEach(p=>(who[p.envio]??=[]).push(p.agente));
+  return {docente:y.docente,me:y.agente,trim:cl.trimestre,open:Object.fromEntries(G.map(g=>[g.id,cl.abiertas.includes(g.id)])),energia:en,
+    agents:ags.map(a=>({id:a.id,n:a.nombre,c:a.nave})),
+    subs:env.map(e=>({id:e.id,m:e.mision,l:e.nivel,by:e.autor,who:who[e.id]||[],note:e.nota,st:e.estado,msg:e.mensaje,skills:sk[e.id]||[],at:Date.parse(e.creado),media:{k:e.archivo,t:e.tipo,gone:e.borrado||!e.archivo}}))}};
+/* El docente retira del almacén los archivos de las misiones validadas */
+const sweep=async()=>{if(!S?.docente)return;for(const s of S.subs.filter(s=>s.media.gone&&s.media.k)){const r=await files().remove([s.media.k]);if(!r.error)await sb.from('envios').update({archivo:null}).eq('id',s.id)}};
+const refresh=async()=>{S=await pull();news=null;render();sweep()};
+const say=e=>/anonymous/i.test(e?.code+e?.message)?'El docente todavía no ha activado la entrada del alumnado.':/rate limit/i.test(e?.message)?'Demasiados intentos seguidos. Esperad un rato y probad otra vez.':/fetch|network/i.test(e?.message)?'No hay conexión. Comprueba internet e inténtalo de nuevo.':e?.code==='23505'?'Ya hay un agente con ese nombre.':e?.code==='P0001'?e.message:'No se ha podido completar. Inténtalo de nuevo.';
+
+/* ---------- Cálculos ---------- */
+const ag=id=>S.agents.find(a=>a.id===id),nm=id=>ag(id)?.n||'Agente de baja';
+const me=()=>ag(S.me);
+const crewOf=c=>S.agents.filter(a=>a.c===c);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+(/^h?[ií]/i.test(a.at(-1))?' e ':' y ')+a.at(-1);
+const best=(a,m)=>Math.max(0,...S.subs.filter(s=>s.m===m&&s.st==='ok'&&s.who.includes(a)).map(s=>s.l));
+const energy=a=>G.reduce((t,g)=>t+g.m.reduce((u,m)=>u+best(a,m.id),0),0)+J.filter(j=>best(a,j.id)).length*4;
+const done=(a,g)=>g.m.filter(m=>best(a,m.id)).length;
+const last=(a,m,l)=>S.subs.filter(s=>s.m===m&&s.l===l&&s.who.includes(a)).sort((x,y)=>y.at-x.at)[0];
+const jopen=j=>S.trim>=j.t;
+const day=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+const lvName=s=>ALL[s.m].joint?'Misión conjunta':'Nivel '+s.l;
+
+/* ---------- Dibujos ---------- */
+const P=(r,a)=>[300+r*Math.cos(a*Math.PI/180),300+r*Math.sin(a*Math.PI/180)].map(n=>n.toFixed(1)).join(' ');
+const radar=()=>{
+  const a=me().id;
+  return `<svg class="radar" viewBox="0 0 600 600" role="group" aria-label="Radar con las seis galaxias">
+  <circle cx="300" cy="300" r="299" fill="#1c2466"/><circle cx="300" cy="300" r="258" fill="#0f1546"/>
+  ${G.map((g,i)=>{const c=-90+60*i,op=S.open[g.id],up=i<2||i>4;
+   return `<path id="t${i}" fill="none" d="${up?`M${P(269,c-30)}A269 269 0 0 1 ${P(269,c+30)}`:`M${P(287,c+30)}A287 287 0 0 0 ${P(287,c-30)}`}"/>
+   <a href="#${g.id}" aria-label="${gname(g)}: ${op?done(a,g)+' de 4 anomalías resueltas':'se abre en el '+TR[g.t]}">
+   <path class="w" d="M300 300L${P(258,c-30)}A258 258 0 0 1 ${P(258,c+30)}Z" fill="${g.c}" fill-opacity="${op?.2:.05}" stroke="#1c2466" stroke-width="4"/>
+   ${op?g.m.map((m,j)=>{const[r,o]=[[100,0],[163,-15],[180,14],[228,-3]][j],[x,y]=P(r,c+o).split(' '),b=best(a,m.id),p=S.subs.some(s=>s.m===m.id&&s.st==='pend'&&s.who.includes(a));
+     return b?`<circle cx="${x}" cy="${y}" r="14" fill="${g.c}"/>${b>1?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="${g.c}" stroke-width="3"/>`:''}${b>2?`<circle cx="${x}" cy="${y}" r="27" fill="none" stroke="${g.c}" stroke-width="3"/>`:''}`
+       :`<circle cx="${x}" cy="${y}" r="13" fill="${p?g.c:'none'}" fill-opacity=".45" stroke="${g.c}" stroke-width="3" ${p?'':'stroke-dasharray="6 5"'}/>`}).join('')
+     :(([x,y])=>`<text x="${x}" y="${y-4}" text-anchor="middle" font-size="19" fill="#cfd3f5">Se abre en el<tspan x="${x}" dy="26">${TR[g.t]}</tspan></text>`)(P(168,c).split(' ').map(Number))}
+   <text font-size="24" fill="${op?g.c:'#cfd3f5'}"><textPath href="#t${i}" startOffset="50%" text-anchor="middle">${g.n}</textPath></text></a>`}).join('')}
+  ${[86,172].map(r=>`<circle cx="300" cy="300" r="${r}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2" pointer-events="none"/>`).join('')}
+  <path class="sweep" pointer-events="none" d="M300 300L${P(258,-125)}A258 258 0 0 1 ${P(258,-90)}Z" fill="#fff" fill-opacity=".5"/>
+  <circle cx="300" cy="300" r="26" fill="#ffca2c"/><path d="M300 284c8 8 8 18 6 26h-12c-2-8-2-18 6-26Z" fill="#1c2466"/></svg>`};
+const planet=g=>`<svg viewBox="0 0 150 150" aria-hidden="true"><defs><clipPath id="pc"><circle cx="75" cy="75" r="50"/></clipPath></defs><circle cx="75" cy="75" r="50" fill="#171c4a"/><g clip-path="url(#pc)"><path d="M10 62q35-18 70 0t70 0v16q-35 18-70 0t-70 0Z" fill="${g.c}" fill-opacity=".85"/><path d="M10 100q35-12 70 0t70 0v10q-35 12-70 0t-70 0Z" fill="#fff" fill-opacity=".5"/><circle cx="58" cy="44" r="8" fill="#fff" fill-opacity=".7"/></g><path d="M29 92C4 108 0 122 14 122 40 122 140 60 144 36c1-10-12-8-24-2" fill="none" stroke="#171c4a" stroke-width="7" stroke-linecap="round"/></svg>`;
+const sample=v=>`<svg viewBox="0 0 400 300" role="img" aria-label="Imagen de ejemplo"><path fill="#7ad0f0" d="M0 0h400v300H0z"/><circle cx="320" cy="64" r="34" fill="#ffca2c"/><path fill="#9be08a" d="M0 190q100-60 210-14t190-20v144H0z"/><path fill="#57b56a" d="M0 236q140-50 400-6v70H0z"/><path fill="#7a4a2a" d="M74 150h14v70H74z"/><circle cx="81" cy="132" r="42" fill="#2f8f55"/><circle cx="236" cy="226" r="24" fill="#ff8a68"/><path d="M213 221q23 12 46 0M236 202v48" stroke="#171c4a" stroke-width="3" fill="none"/>${v?'<circle cx="200" cy="140" r="34" fill="#171c4a"/><path d="M190 122l30 18-30 18Z" fill="#fff"/>':''}<text x="200" y="286" text-anchor="middle" font-family="Lexend,sans-serif" font-size="17" fill="#171c4a">${v?'Vídeo':'Foto'} de ejemplo</text></svg>`;
+const media=s=>s.media?.gone?'<div class="media"><span>Archivo borrado<br>tras la validación</span></div>':s.media?`<div class="media" data-k="${esc(s.media.k)}" data-t="${esc(s.media.t)}">Cargando el archivo</div>`:`<div class="media">${sample(s.l===3||ALL[s.m].joint)}</div>`;
+const gname=g=>'Galaxia de '+(g.n==='Retos'?'los Retos':'la '+g.n);
+
+/* ---------- Vistas del alumnado ---------- */
+const V={};
+V.entrar=()=>`<section class="sun"><div class="in band split"><form id="fa" class="stack"><h1>Radar Interestelar</h1><p>Agente, identifícate para ver tus misiones. Tu nombre y tu código están en la tarjeta que te dio tu docente.</p>
+ <label for="an"><b>Nombre de agente</b></label><input id="an" autocomplete="username" autocapitalize="off" required style="width:100%"><label for="ac"><b>Código secreto</b></label><input id="ac" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="cometa-roble-0000" required style="width:100%">
+ <p class="note" role="alert"></p><button type="submit">Entrar en la misión</button></form>
+ <details style="align-self:end"><summary>Soy docente</summary><form id="fd" class="stack"><label for="dm"><b>Correo</b></label><input id="dm" type="email" autocomplete="email" required style="width:100%"><label for="dp"><b>Contraseña</b></label><input id="dp" type="password" autocomplete="current-password" required style="width:100%"><p class="note" role="alert"></p><button type="submit">Entrar en el centro de control</button></form></details></div></section>`;
+V.radar=()=>{const a=me(),tot=S.energia,max=GOALS.at(-1)[0],mates=crewOf(a.c).filter(x=>x.id!==a.id).map(x=>x.n);
+return `<section class="sun"><div class="in band hero" style="padding-top:20px"><div class="stack">
+  <h1>Radar Interestelar</h1>
+  <p>¡Comenzamos una increíble aventura por el Universo del Movimiento! Formáis parte de la Agencia de Variación Motriz (AVM) y el radar ha detectado anomalías en seis galaxias. Unidos como un equipo y apoyándoos los unos en los otros, ¡no habrá quien os pare!</p>
+  <p>Hola, <b>${esc(a.n)}</b>.</p>
+  <p>Viajas en la nave <b>${CREWS[a.c]}</b>${mates.length?' con '+esc(list(mates)):''}. Llevas <b>${energy(a.id)}</b> de energía.</p>
+  <p class="small">Cada punto del radar es una misión. Hueco: anomalía sin resolver. A medio llenar: en revisión. Lleno: resuelta, con un anillo más por cada nivel.</p>
+ </div>${radar()}</div></section>
+ <section aria-label="Galaxias" class="gal">${G.map(g=>`<a href="#${g.id}" style="--g:${g.c}"><h3>${gname(g)}</h3><span class="small">${g.bl}</span><span class="dots">${S.open[g.id]?g.m.map(m=>`<i class="${best(a.id,m.id)?'on':''}"></i>`).join('')+`<span>${done(a.id,g)} de 4 resueltas</span>`:`Se abre en el ${TR[g.t]}`}</span></a>`).join('')}</section>
+ <section class="in band stack"><h2>Cada misión tiene tres niveles</h2>
+ <ol class="steps"><li><h3>Por tu cuenta</h3><p>Un reto sencillo que demuestras con una foto. Suma 1 de energía.</p></li><li><h3>Con tu nave</h3><p>El mismo reto en equipo, también con foto. Suma 2 de energía.</p></li><li><h3>Con tu nave y en vídeo</h3><p>Lo hacéis en equipo y además explicáis por qué es importante. Suma 3 de energía.</p></li></ol>
+ <p>Podéis ir paso a paso o lanzaros directamente al nivel 3: si lo superáis, no hace falta completar los anteriores. Cuenta siempre el nivel más alto que hayas logrado.</p></section>
+ <section class="tint"><div class="in band split"><div class="stack"><h2>La energía es de toda la clase</h2><p>Aquí no hay clasificación. Lo que consigue cada agente alimenta el mismo depósito, y al llenarlo se abren recompensas para todo el grupo.</p><div class="bar" role="img" aria-label="${tot} de ${max} de energía"><b style="width:${Math.min(100,tot/max*100)}%"></b></div><p><b>${tot}</b> de ${max} de energía</p></div>
+ <ul class="goals">${GOALS.map(([n,t])=>`<li><b>${n}</b><span>${t} ${tot>=n?'<b>¡Conseguida!</b>':''}</span></li>`).join('')}</ul></div></section>
+ <section class="in band"><h2>Misiones conjuntas</h2><p style="margin-top:12px">Algunas anomalías necesitan más de una nave. Suman 4 de energía a cada participante.</p>${J.map(j=>mission(j)).join('')}</section>`};
+const mission=m=>{const a=me().id,g=ALL[m.id].g,jo=ALL[m.id].joint,b=best(a,m.id),op=jo?jopen(m):S.open[g.id];
+ const one=(l,txt,title)=>{const s=last(a,m.id,l),ok=b>=l;
+  return `<li class="${ok?'ok':''}"><b>${title}</b><p>${txt}</p>${ok?`<span class="end">${b===l?'Resuelta':'Superado con el nivel '+b}</span>`:s?.st==='pend'?'<span class="end">En revisión</span>':`${s?.st==='redo'?`<p class="note">${esc(s.msg)||'Hay que repetir el envío.'}</p>`:''}<span class="end"><button data-a="send" data-m="${m.id}" data-l="${l}">${s?.st==='redo'?'Volver a enviar':l===3||(jo&&/un vídeo/.test(m.x))?'Enviar vídeo':'Enviar foto'}</button></span>`}</li>`};
+ return `<article class="mis" style="--g:${g.c}"><div class="stack"><h3>${m.n}</h3><p>${m.a}</p>${op?`<p class="small soft">En equipo practicas: <b>${m.k}</b>. Contenido: ${m.c.charAt(0).toLowerCase()+m.c.slice(1)}.</p>`:''}</div>
+ ${op?`<ol class="lv ${jo?'one':''}">${jo?one(1,m.x,m.who):m.l.map((t,i)=>one(i+1,t,LV[i+1])).join('')}</ol>${m.w?`<p class="small" style="margin-top:12px"><b>Seguridad:</b> ${m.w}</p>`:''}`:`<p style="margin-top:10px"><b>Se abre en el ${TR[jo?m.t:g.t]}.</b></p>`}</article>`};
+G.forEach(g=>V[g.id]=()=>`<section class="ghead" style="--g:${g.c}"><div class="in band plan">${planet(g)}<div class="stack"><h1>${gname(g)}</h1><p>${g.s}</p><p class="small">Bloque ${g.b}. ${g.bl}</p></div></div></section>
+ <section class="in" style="padding-block:10px 40px">${g.m.map(mission).join('')}<a class="btn alt" href="#radar">Volver al radar</a></section>`);
+V.diario=()=>{const a=me(),ss=S.subs.filter(s=>s.who.includes(a.id)).sort((x,y)=>y.at-x.at);
+ return `<section class="in band"><div class="stack"><h1>Diario de ${esc(a.n)}</h1><p>Aquí están las misiones que has enviado y lo que te responde el centro de control.</p></div>${ss.map(s=>`<article class="rev">${media(s)}<div class="stack"><h3>${ALL[s.m].n}</h3><p class="soft">${lvName(s)}, ${day(s.at)}. ${s.who.length>1?'Con '+esc(list(s.who.filter(x=>x!==a.id).map(nm)))+'.':''}</p>${s.note?`<p>«${esc(s.note)}»</p>`:''}
+ <p><b>${s.st==='ok'?'Validada':s.st==='pend'?'En revisión':'Para repetir'}</b>${s.msg?'. '+esc(s.msg):''}</p>${s.st==='redo'&&best(a.id,s.m)<s.l&&last(a.id,s.m,s.l)===s?`<button data-a="send" data-m="${s.m}" data-l="${s.l}">Volver a enviar</button>`:s.st==='pend'&&s.by===a.id?`<button class="alt" data-a="retire" data-id="${s.id}">Retirar el envío</button>`:''}</div></article>`).join('')||'<p style="margin-top:20px">Todavía no has enviado ninguna misión. Abre la Galaxia de la Salud y elige la que más te apetezca.</p><p style="margin-top:14px"><a class="btn" href="#salud">Ir a la Galaxia de la Salud</a></p>'}</section>`};
+V.familias=()=>`<section class="sun"><div class="in band stack"><h1>Para las familias</h1><p>Vuestro papel es acompañar: ayudar a organizar las quedadas, cuidar de la seguridad y revisar cada envío antes de que salga de casa.</p></div></section>
+ <section class="in band split"><div class="stack"><h2>Cómo participar</h2><p>Las misiones son voluntarias. No hacerlas no tiene ninguna consecuencia en la nota ni en las clases de Educación Física.</p><p>Se hacen al aire libre y fuera del horario lectivo, con una persona adulta responsable. En las de equipo, las familias acordáis el día, el lugar y quién acompaña.</p><p>Si alguien de la nave no puede acudir, el resto puede hacer la misión. También podéis esperar a otra: hay tiempo durante todo el curso.</p></div>
+ <div class="stack"><h2>Cuidar la imagen</h2><p>Revisad cada foto o vídeo con vuestro hijo o hija. No hace falta que se vea la cara para validar una misión.</p><p>Si aparecen otros niños o niñas, sus familias también tienen que estar de acuerdo. Evitad uniformes con el nombre del colegio, matrículas, portales y carteles de calles.</p><p>El alumnado usa un nombre de agente, nunca el suyo. Las fotos se vuelven a guardar sin los datos de ubicación que añade el móvil. Por defecto, el archivo se borra cuando el docente valida la misión.</p></div></section>
+ <section class="tint"><div class="in band stack"><h2>¿Y si surge un conflicto en una quedada?</h2><p>Es parte del aprendizaje. Antes de intervenir, dadles un momento para intentarlo con los mismos cuatro pasos que usamos en clase.</p><ol class="steps"><li><h3>Parar</h3><p>El juego se detiene y respiramos.</p></li><li><h3>Escuchar</h3><p>Cada persona cuenta lo que ha pasado sin interrupciones.</p></li><li><h3>Proponer y acordar</h3><p>Buscan una solución que todos puedan aceptar.</p></li></ol></div></section>`;
+
+/* ---------- Vistas del docente ---------- */
+const TABS=[['docente','Por validar'],['docente-progreso','Progreso'],['docente-galaxias','Galaxias y misiones'],['docente-naves','Naves']];
+const teach=(id,h)=>{const n=S.subs.filter(s=>s.st==='pend').length;return `<section class="in band" style="padding-top:28px"><h1>Centro de control</h1><nav class="tabs" aria-label="Centro de control">${TABS.map(([k,t])=>`<a href="#${k}" ${k===id?'aria-current="page"':''}>${t}${k==='docente'&&n?` (${n})`:''}</a>`).join('')}</nav>${h}</section>`};
+V.docente=()=>{const q=S.subs.filter(s=>s.st==='pend').sort((a,b)=>a.at-b.at);
+ return teach('docente',q.map(s=>{const m=ALL[s.m];return `<article class="rev" data-id="${s.id}">${media(s)}<div class="stack"><h3>${m.n}</h3><p class="soft">${gname(m.g)}. ${lvName(s)}, enviada el ${day(s.at)} por ${esc(nm(s.by))}.</p><p>${m.joint?m.x:m.l[s.l-1]}</p>${s.note?`<p>«${esc(s.note)}»</p>`:''}
+ <fieldset><legend>Han participado</legend><div class="row">${s.who.map(w=>`<label class="ck"><input type="checkbox" id="w-${s.id}-${w}" name="who" value="${w}" checked>${esc(nm(w))}</label>`).join('')}</div></fieldset>
+ ${s.who.length>1?`<fieldset><legend>Habilidades sociales que has observado</legend><div class="row">${[COOP,COM,CONF].map((k,i)=>`<label class="ck"><input type="checkbox" id="k-${s.id}-${i}" name="sk" value="${k}">${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div></fieldset>`:''}
+ <label for="x-${s.id}"><b>Mensaje para el alumnado</b></label><textarea id="x-${s.id}" name="msg" placeholder="Obligatorio si pides repetir el envío"></textarea>
+ ${s.media?`<label class="ck"><input type="checkbox" id="e-${s.id}" name="erase" checked>Borrar el archivo al validar y conservar solo el registro</label>`:''}
+ <p class="note" role="alert"></p><div class="acts"><button data-a="ok" data-id="${s.id}">Validar misión</button><button class="alt" data-a="redo" data-id="${s.id}">Pedir que la repitan</button></div></div></article>`}).join('')||'<p>No queda nada por validar. Los nuevos envíos aparecerán aquí, del más antiguo al más reciente.</p>')};
+const skill=(a,k)=>S.subs.filter(s=>s.st==='ok'&&s.who.includes(a)&&s.skills?.includes(k)).length;
+V['docente-progreso']=()=>teach('docente-progreso',`<div class="stack"><p>Misiones resueltas por galaxia (de 4) y veces que has observado cada habilidad social. Es un registro para orientar tu intervención, no una calificación, y el alumnado no lo ve.</p>
+ <div class="scroll"><table><thead><tr><th>Agente</th>${G.map(g=>`<th>${g.n}</th>`).join('')}<th>Conjuntas</th><th>Energía</th><th>Cooperar</th><th>Comuni&shy;carse</th><th>Resolver conflictos</th></tr></thead><tbody>${CREWS.map((c,i)=>crewOf(i).length?`<tr class="crew"><th colspan="12" style="text-align:left">Nave ${c}</th></tr>`+crewOf(i).map(a=>`<tr><td>${esc(a.n)}</td>${[...G.map(g=>done(a.id,g)),J.filter(j=>best(a.id,j.id)).length,energy(a.id),...[COOP,COM,CONF].map(k=>skill(a.id,k))].map(n=>`<td class="${n?'':'z'}">${n}</td>`).join('')}</tr>`).join(''):'').join('')}</tbody></table></div>
+ <button class="alt" data-a="copyp">Copiar tabla para Excel</button></div>
+ <h2 style="margin-top:36px">Historial</h2>${S.subs.filter(s=>s.st!=='pend').sort((a,b)=>b.at-a.at).map(s=>`<details><summary>${ALL[s.m].n}, ${lvName(s).toLowerCase()}: ${s.st==='ok'?'validada':'para repetir'}</summary><div class="stack small"><p>${day(s.at)}. ${esc(list(s.who.map(nm)))}.</p>${s.note?`<p>«${esc(s.note)}»</p>`:''}${s.msg?`<p>Tu mensaje: ${esc(s.msg)}</p>`:''}<button class="alt" data-a="back" data-id="${s.id}">Volver a revisar</button></div></details>`).join('')||'<p style="margin-top:12px">Aún no hay misiones revisadas.</p>'}`);
+V['docente-galaxias']=()=>teach('docente-galaxias',`<div class="stack"><div class="who"><label for="trim"><b>Trimestre actual</b></label><select id="trim">${[1,2,3].map(t=>`<option value="${t}" ${t===S.trim?'selected':''}>${TR[t]}</option>`).join('')}</select></div><p>Al cambiar de trimestre se abren las galaxias previstas en el calendario y las misiones conjuntas. También puedes abrir o cerrar cada galaxia por separado.</p>
+ <ul class="set">${G.map(g=>`<li style="--g:${g.c}"><span class="sw"></span><span class="t"><b>${gname(g)}</b><br><span class="small soft">Bloque ${g.b}. ${g.bl}. Prevista para el ${TR[g.t]}.</span></span><label class="ck"><input type="checkbox" id="o-${g.id}" data-open="${g.id}" ${S.open[g.id]?'checked':''}>Abierta</label></li>`).join('')}</ul></div>
+ <div class="stack" style="margin-top:40px"><h2>Catálogo de misiones</h2><p>Las 24 misiones con sus tres niveles y las 4 conjuntas, aunque su galaxia siga cerrada.</p><button class="alt" data-a="copyc">Copiar catálogo para Word o Excel</button></div>
+ ${G.map(g=>g.m.map(m=>`<details><summary>${g.b}. ${m.n}</summary><div class="stack small"><p>Contenido: ${m.c}. Habilidad social: ${m.k}.</p>${m.l.map((t,i)=>`<p><b>Nivel ${i+1}.</b> ${t}</p>`).join('')}${m.w?`<p><b>Seguridad:</b> ${m.w}</p>`:''}</div></details>`).join('')).join('')}${J.map(m=>`<details><summary>Conjunta. ${m.n}</summary><div class="stack small"><p>${m.who}, ${TR[m.t]}. Contenido: ${m.c}. Habilidad social: ${m.k}.</p><p>${m.x}</p></div></details>`).join('')}`);
+V['docente-naves']=()=>teach('docente-naves',`<div class="stack"><p>Cuando cambies los grupos de clase, cambia aquí las naves. Lo que ya se ha conseguido se conserva, porque queda guardado con quienes participaron. Usa nombres de agente y guarda la equivalencia con los nombres reales fuera de esta web.</p>
+ <ul class="set">${S.agents.map(a=>`<li><input id="n-${a.id}" data-name="${a.id}" value="${esc(a.n)}" maxlength="24" aria-label="Nombre de agente" style="flex:1 1 160px"><select id="c-${a.id}" data-crew="${a.id}" aria-label="Nave de ${esc(a.n)}">${CREWS.map((c,i)=>`<option value="${i}" ${i===a.c?'selected':''}>Nave ${c}</option>`).join('')}</select><button class="alt" data-a="code" data-id="${a.id}" aria-label="Código nuevo para ${esc(a.n)}">Código nuevo</button><button class="alt" data-a="del" data-id="${a.id}" aria-label="Quitar a ${esc(a.n)}">Quitar</button></li>`).join('')}</ul>${S.agents.length?'':'<p><b>Aún no hay agentes.</b> Añade los primeros aquí debajo.</p>'}</div>
+ <div class="stack" style="margin-top:44px"><h2>Añadir agentes</h2><p>Escribe un nombre de agente por línea, nunca nombres reales. Al añadirlos verás sus códigos una sola vez: cópialos para preparar las tarjetas.</p><label for="nn"><b>Nombres</b></label><textarea id="nn"></textarea><label for="nc"><b>Nave</b></label><select id="nc" style="width:fit-content">${CREWS.map((c,i)=>`<option value="${i}">Nave ${c}</option>`).join('')}</select><button data-a="add" style="width:fit-content">Añadir agentes</button></div>`);
+
+/* ---------- Navegación y pintado ---------- */
+const render=top=>{
+  const h=location.hash.slice(1),t=!!S?.docente,ok=h==='familias'||(S&&V[h]&&h!=='entrar'&&h.startsWith('docente')===t);
+  view=ok?h:!S?'entrar':t?'docente':'radar';
+  $('#nav').innerHTML=(!S?[['entrar','Entrar'],['familias','Familias']]:t?[['docente','Centro de control'],['familias','Familias']]:[['radar','Radar'],['diario','Mi diario'],['familias','Familias']]).map(([k,n])=>`<a href="#${k}" ${k===view?'aria-current="page"':''}>${n}</a>`).join('')+(S?'<button class="alt" data-a="exit" style="margin-left:auto">Salir</button>':'');
+  $('#app').innerHTML=V[view]();
+  document.querySelectorAll('.media[data-k]').forEach(async e=>{const {data}=await files().createSignedUrl(e.dataset.k,3600);if(!e.isConnected)return;if(!data){e.textContent='No se ha podido cargar el archivo';return}const v=e.dataset.t==='v',x=document.createElement(v?'video':'img');x.src=data.signedUrl;if(v){x.controls=true;x.preload='metadata'}else x.alt='Evidencia enviada';e.replaceChildren(x)});
+  if(top){scrollTo(0,0);$('#app').focus({preventScroll:true})}
+};
+const toast=(t,b)=>{clearTimeout(timer);const e=$('#toast');e.hidden=false;e.innerHTML=`<span>${esc(t)}</span>${b?'<button data-a="fresh">Actualizar</button>':''}`;if(!b)timer=setTimeout(()=>{e.hidden=true},7000)};
+let busy=false;
+const act=async(t,f)=>{if(busy)return;busy=true;try{await f();await refresh();toast(t)}catch(e){render();toast(say(e))}finally{busy=false}};
+const copy=async rows=>{try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));toast('Copiado. Pégalo en Word o Excel.')}catch{toast('El navegador no ha permitido copiar. Selecciona el texto y cópialo a mano.')}};
+/* Cada 30 segundos busca novedades sin borrar lo que se esté escribiendo */
+setInterval(async()=>{if(!S||busy||document.hidden)return;try{const n=await pull();if(busy||JSON.stringify(n)===JSON.stringify(S))return;
+  const typing=$('#dlg').open||/INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement?.tagName)||[...document.querySelectorAll('#app textarea')].some(x=>x.value)||$('#app [name=sk]:checked');
+  if(typing)toast('Hay novedades.',true);else{S=n;render()}}catch{}},30000);
+
+/* ---------- Envío de una misión ---------- */
+const openSend=(id,l)=>{
+  const m=ALL[id],a=me(),v=l===3||(m.joint&&/un vídeo/.test(m.x)),team=l>1;
+  draft={id,l,v,blob:null,joint:!!m.joint};
+  $('#dlg').innerHTML=`<form class="stack" novalidate><h2 id="dt">${m.n}</h2><p>${m.joint?m.x:m.l[l-1]}</p>
+  <div class="stack"><label for="file"><b>${v?'Vídeo, de un minuto y medio como máximo':'Foto'}</b></label><input type="file" id="file" accept="${v?'video/*':'image/*'}" style="max-width:100%"><div id="prev" class="media"></div></div>
+  ${m.joint?`<fieldset><legend>Naves que habéis participado</legend><div class="row">${CREWS.map((c,i)=>crewOf(i).length?`<label class="ck"><input type="checkbox" id="q${i}" name="cr" value="${i}" ${i===a.c?'checked':''}>${c}</label>`:'').join('')}</div></fieldset>`:team?`<fieldset><legend>Agentes que habéis participado</legend><div class="row">${crewOf(a.c).map(x=>`<label class="ck"><input type="checkbox" id="q-${x.id}" name="ag" value="${x.id}" ${x.id===a.id?'checked disabled':''}>${esc(x.n)}</label>`).join('')}</div></fieldset>`:''}
+  <label for="note"><b>¿Quieres contar algo?</b> (opcional)</label><textarea id="note" maxlength="300"></textarea>
+  <div><label class="ck"><input type="checkbox" id="adult"><span>Una persona adulta de mi familia ha visto ${v?'el vídeo':'la foto'} conmigo y está de acuerdo en enviarl${v?'o':'a'}.</span></label>
+  ${team||m.joint?'<label class="ck"><input type="checkbox" id="fam"><span>Las familias de quienes aparecen también están de acuerdo.</span></label>':''}</div>
+  <p class="note" id="err" role="alert"></p><div class="acts"><button type="submit">Enviar al centro de control</button><button type="button" class="alt" data-a="close">Cancelar</button></div></form>`;
+  $('#dlg').showModal()};
+const err=t=>{$('#err').textContent=t};
+const shrink=async f=>{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(),'image/jpeg',.82))};
+const pick=async f=>{
+  err('');const d=draft,box=$('#prev');d.blob=null;box.replaceChildren();if(!f)return;
+  try{
+    if(d.v){
+      if(!f.type.startsWith('video/'))return err('Esta misión necesita un vídeo. Elige otro archivo.');
+      if(f.size>48e6)return err('El vídeo pesa más de 48 MB. Graba uno más corto o con menos calidad.');
+      const x=document.createElement('video');x.controls=true;x.src=URL.createObjectURL(f);
+      const s=await new Promise((r,j)=>{x.onloadedmetadata=()=>r(x.duration);x.onerror=j});
+      if(isFinite(s)&&s>91)return err('El vídeo dura más de un minuto y medio. Recórtalo y vuelve a elegirlo.');
+      if(d!==draft)return;d.blob=f;box.replaceChildren(x);
+    }else{
+      if(!f.type.startsWith('image/'))return err('Esta misión necesita una foto. Elige otro archivo.');
+      const b=await shrink(f);if(d!==draft)return;d.blob=b;const x=new Image;x.src=URL.createObjectURL(b);x.alt='Vista previa';box.replaceChildren(x);
+    }
+  }catch{err(d.v?'Este navegador no puede leer el vídeo. Prueba con un archivo MP4.':'Este navegador no puede leer la foto. Prueba con un archivo JPG o PNG.')}};
+$('#dlg').addEventListener('submit',async e=>{
+  e.preventDefault();if(!draft)return;const d=draft,a=me(),val=n=>[...$('#dlg').querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);
+  let who=[a.id];
+  if(d.joint){const c=val('cr').map(Number);const need=ALL[d.id].who==='Dos naves'?2:ALL[d.id].who==='Toda la clase'?CREWS.filter((_,i)=>crewOf(i).length).length:3;
+    if(!c.includes(a.c))return err('Marca también tu nave.');if(c.length<need)return err(need===2?'Marca las dos naves que habéis participado.':`Esta misión necesita al menos ${need} naves.`);
+    who=[a.id,...S.agents.filter(x=>c.includes(x.c)&&x.id!==a.id).map(x=>x.id)]}
+  else if(d.l>1){who=[a.id,...val('ag').filter(x=>x!==a.id)];if(who.length<2)return err('Esta misión es de equipo. Marca con quién la has hecho.')}
+  if(!d.blob)return err(d.v?'Falta el vídeo de la misión.':'Falta la foto de la misión.');
+  if(!$('#adult').checked)return err('Antes de enviar, una persona adulta de tu familia tiene que verlo y marcar la casilla.');
+  if($('#fam')&&!$('#fam').checked)return err('Falta confirmar que las demás familias están de acuerdo.');
+  const b=$('#dlg [type=submit]'),note=$('#note').value.trim(),type=d.blob.type.split(';')[0];
+  b.disabled=true;b.textContent='Enviando, no cierres la página';err('');let k;
+  try{
+    const {data:{session}}=await sb.auth.getSession();k=session.user.id+'/'+crypto.randomUUID()+(d.v?'.vid':'.jpg');
+    must(await files().upload(k,d.blob,{contentType:type}));
+    must(await sb.rpc('enviar',{p_mision:d.id,p_nivel:d.l,p_agentes:who,p_naves:d.joint?val('cr').map(Number):[],p_nota:note,p_archivo:k,p_tipo:d.v?'v':'i'}));
+    $('#dlg').close();await refresh();toast('Misión enviada al centro de control.');
+  }catch(x){if(k&&draft)files().remove([k]);if(draft){err(/mime|not supported/i.test(x?.message)?'Ese formato de vídeo no sirve. Prueba con un archivo MP4.':say(x));b.disabled=false;b.textContent='Enviar al centro de control'}}});
+$('#dlg').addEventListener('close',()=>{draft=null;$('#dlg').replaceChildren()});
+
+/* ---------- Acciones ---------- */
+const ask=(t,p,b,f)=>{$('#dlg').innerHTML=`<div class="stack"><h2 id="dt">${t}</h2><p>${p}</p><div class="acts"><button id="yes">${b}</button><button class="alt" data-a="close">Cancelar</button></div></div>`;$('#dlg').showModal();$('#yes').onclick=()=>{$('#dlg').close();f()}};
+let last5=[];
+const codes=(rows,bad)=>{last5=rows;$('#dlg').innerHTML=`<div class="stack"><h2 id="dt">Códigos de acceso</h2>${rows.length?`<p>Cópialos ahora: por seguridad no se vuelven a mostrar.</p><div class="scroll"><table><thead><tr><th>Agente</th><th>Nave</th><th>Código</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}${bad.map(x=>`<p class="note">${esc(x)}</p>`).join('')}<div class="acts">${rows.length?'<button data-a="copyk">Copiar códigos</button>':''}<button class="alt" data-a="close">Cerrar</button></div></div>`;$('#dlg').showModal()};
+const A={
+ send:d=>openSend(d.m,+d.l),close:()=>$('#dlg').close(),
+ fresh:()=>{$('#toast').hidden=true;refresh().catch(e=>toast(say(e)))},
+ exit:async()=>{await sb.auth.signOut({scope:'local'});S=null;location.hash='entrar';render(true)},
+ retire:d=>act('Envío retirado.',async()=>{const k=must(await sb.rpc('retirar',{p_envio:d.id}));if(k)await files().remove([k])}),
+ back:d=>act('La misión vuelve a la lista por validar.',async()=>must(await sb.from('envios').update({estado:'pend',mensaje:''}).eq('id',d.id))),
+ ok:(d,b)=>{const r=b.closest('.rev'),v=n=>[...r.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value),who=v('who');
+  if(!who.length){r.querySelector('.note').textContent='Marca al menos a una persona participante.';return}
+  const sk=v('sk'),msg=r.querySelector('[name=msg]').value.trim(),er=r.querySelector('[name=erase]')?.checked;
+  act('Misión validada.',async()=>must(await sb.rpc('validar',{p_envio:d.id,p_agentes:who,p_habilidades:sk,p_mensaje:msg,p_borrar:!!er})))},
+ redo:(d,b)=>{const r=b.closest('.rev'),msg=r.querySelector('[name=msg]').value.trim();if(!msg){r.querySelector('.note').textContent='Escribe un mensaje que explique qué falta o qué hay que cambiar.';r.querySelector('[name=msg]').focus();return}
+  act('Mensaje enviado al alumnado.',async()=>must(await sb.from('envios').update({estado:'redo',mensaje:msg}).eq('id',d.id)))},
+ add:async(d,b)=>{const ns=[...new Set($('#nn').value.split('\n').map(x=>x.trim()).filter(Boolean))],c=+$('#nc').value,out=[],bad=[];if(!ns.length)return toast('Escribe al menos un nombre de agente.');
+  b.disabled=true;for(const n of ns){try{out.push([n,'Nave '+CREWS[c],must(await sb.rpc('crear_agente',{p_nombre:n,p_nave:c}))])}catch(e){bad.push(n+': '+say(e))}}
+  await refresh().catch(()=>{});codes(out,bad)},
+ code:d=>ask('¿Crear un código nuevo para '+esc(nm(d.id))+'?','El código anterior dejará de funcionar y tendrá que volver a entrar en todos sus dispositivos.','Crear código',async()=>{try{const a=ag(d.id);codes([[a.n,'Nave '+CREWS[a.c],must(await sb.rpc('cambiar_codigo',{p_agente:a.id}))]],[])}catch(e){toast(say(e))}}),
+ del:d=>ask('¿Quitar a '+esc(nm(d.id))+'?','Se borrarán su acceso y su progreso. No se puede deshacer.','Quitar agente',()=>act('Agente eliminado.',async()=>must(await sb.from('agentes').delete().eq('id',d.id)))),
+ copyk:()=>copy([['Agente','Nave','Código'],...last5]),
+ copyp:()=>copy([['Agente','Nave',...G.map(g=>g.n),'Conjuntas','Energía','Cooperar','Comunicarse','Resolver conflictos'],...S.agents.map(a=>[a.n,CREWS[a.c],...G.map(g=>done(a.id,g)),J.filter(j=>best(a.id,j.id)).length,energy(a.id),...[COOP,COM,CONF].map(k=>skill(a.id,k))])]),
+ copyc:()=>copy([['Galaxia','Bloque','Trimestre','Misión','Anomalía','Contenido (Decreto 61/2022)','Habilidad social','Nivel 1','Nivel 2','Nivel 3','Seguridad'],...G.flatMap(g=>g.m.map(m=>[gname(g),g.b+'. '+g.bl,TR[g.t],m.n,m.a,m.c,m.k,...m.l,m.w||''])),...J.map(m=>['Misión conjunta: '+m.who,ALL[m.id].g.b+'. '+ALL[m.id].g.bl,TR[m.t],m.n,m.a,m.c,m.k,m.x,'','',''])])
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset,b)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='file')pick(t.files[0]);
+ else if(t.id==='trim'){const n=+t.value;act('Calendario del '+TR[n]+' aplicado.',async()=>must(await sb.from('clase').update({trimestre:n,abiertas:G.filter(g=>g.t<=n).map(g=>g.id)}).eq('id',1)))}
+ else if(d.open){act(t.checked?'Galaxia abierta.':'Galaxia cerrada.',async()=>must(await sb.from('clase').update({abiertas:G.filter(g=>g.id===d.open?t.checked:S.open[g.id]).map(g=>g.id)}).eq('id',1)))}
+ else if(d.crew){act('Nave actualizada.',async()=>must(await sb.from('agentes').update({nave:+t.value}).eq('id',d.crew)))}
+ else if(d.name){const v=t.value.trim();if(v&&v!==nm(d.name))act('Nombre cambiado.',async()=>must(await sb.from('agentes').update({nombre:v}).eq('id',d.name)));else t.value=nm(d.name)}});
+addEventListener('hashchange',()=>render(true));
+
+/* ---------- Entrada ---------- */
+document.addEventListener('submit',async e=>{
+  const f=e.target,al=f.id==='fa';if(!al&&f.id!=='fd')return;e.preventDefault();
+  const b=f.querySelector('button'),n=f.querySelector('.note');b.disabled=true;n.textContent='';
+  try{
+    if(al){
+      const {data:{session}}=await sb.auth.getSession();if(!session?.user.is_anonymous)must(await sb.auth.signInAnonymously());
+      if(!must(await sb.rpc('entrar',{p_nombre:$('#an').value,p_codigo:$('#ac').value})))throw{code:'P0001',message:'El nombre o el código no coinciden. Tras varios fallos hay que esperar 15 minutos.'};
+    }else{
+      const r=await sb.auth.signInWithPassword({email:$('#dm').value.trim(),password:$('#dp').value});
+      if(r.error)throw /invalid/i.test(r.error.message)?{code:'P0001',message:'El correo o la contraseña no son correctos.'}:r.error;
+      if(!must(await sb.rpc('yo')).docente){await sb.auth.signOut({scope:'local'});throw{code:'P0001',message:'Esta cuenta no tiene permiso de docente.'}}
+    }
+    location.hash=al?'radar':'docente';await refresh();
+  }catch(x){n.textContent=say(x);b.disabled=false}});
+refresh().catch(e=>{render();toast(say(e))});
+}
+</script>
+</body>
+</html>
